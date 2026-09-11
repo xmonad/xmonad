@@ -29,6 +29,12 @@
       with prev.haskell.lib.compose; {
         xmonad = hself.callCabal2nix "xmonad"
           (git-ignore-nix.lib.gitignoreSource ./.) { };
+        # Make libXcursor available at runtime so custom cursor themes are
+        # respected when resizing/moving windows. Xlib just dlopen's
+        # libXcursor and expects things to be there, but nix doesn't have that
+        # library loaded by default; see #565 and #566.
+        X11 = appendConfigureFlag "--configure-option=X_LIBS=-lXcursor"
+          (addExtraLibrary (final.libxcursor or final.xorg.libXcursor) hsuper.X11);
       };
     defComp = if builtins.pathExists ./comp.nix
       then import ./comp.nix
