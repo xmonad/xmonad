@@ -1224,6 +1224,31 @@ everything in one line:
 threeCol = renamed [Replace "ThreeCol"] $ magnifiercz' 1.3 $ ThreeColMid nmaster delta ratio
 ```
 
+### Alternative Status Bars
+
+While this tutorial focuses on xmobar, xmonad actually also works very
+well with other status bars.
+
+#### [Polybar]
+
+As we've enabled advertising of EWMH support via `ewmh` (see
+[XMonad.Hooks.EwmhDesktops]), polybar can display your workspaces out of
+the box using its built-in [xworkspaces] module. Make sure to still use
+one of the status bar combinators like `withEasySB` or `docks` (or just
+a plain `manageDocks`), so xmonad leaves space for the bar. If you also
+want to display information, such as the current layout or window title,
+you can use a small script like [xmonad-dbus] or [xmonad-log] to send
+the relevant information to polybar via D-Bus.
+
+#### [Taffybar]
+
+Taffybar is a Haskell-based status bar inspired by xmobar. It has
+built-in support for xmonad's workspaces via EWMH, and can get further
+state information via `pagerHints` from
+[XMonad.Hooks.TaffybarPagerHints]. See [taffybar's
+documentation][taffy:xmonad] for a minimal `taffybar.hs` and
+`xmonad.hs`.
+
 ## Get in Touch
 
 The `irc.libera.chat/#xmonad` channel is very friendly and helpful.  It
@@ -1304,7 +1329,9 @@ either :)
 [XMonad.Config]: https://github.com/xmonad/xmonad/blob/master/src/XMonad/Config.hs
 [XMonad.Doc.Contributing]: https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Doc-Configuring.html
 [XMonad.Hooks.EwmhDesktops]: https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Hooks-EwmhDesktops.html
+[XMonad.Hooks.ManageDocks]: https://hackage.haskell.org/package/xmonad-contrib/docs/XMonad-Hooks-ManageDocks.html
 [XMonad.Hooks.ManageHelpers]: https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Hooks-ManageHelpers.html
+[XMonad.Hooks.TaffybarPagerHints]: https://hackage-content.haskell.org/package/xmonad-contrib/docs/XMonad-Hooks-TaffybarPagerHints.html
 [XMonad.Layout.Magnifier]: https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Layout-Magnifier.html
 [XMonad.Layout.Renamed]: https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Layout-Renamed.html
 [XMonad.Layout.ThreeColumns]: https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Layout-ThreeColumns.html
@@ -1322,9 +1349,15 @@ either :)
 [jao's xmobar.hs]: https://codeberg.org/jao/xmobar-config
 [weather monitor]: https://codeberg.org/xmobar/xmobar/src/branch/master/doc/plugins.org#weather-monitors
 [xmobar's `Installation` section]: https://codeberg.org/xmobar/xmobar#installation
+[xmonad-dbus]: https://github.com/troydm/xmonad-dbus
+[xmonad-log]: https://github.com/xintron/xmonad-log
 
 [Haskell]: https://www.haskell.org/
 [trayer-srg]: https://github.com/sargon/trayer-srg
 [record update]: http://learnyouahaskell.com/making-our-own-types-and-typeclasses
 [lambda abstraction]: https://wiki.haskell.org/Lambda_abstraction
 [GNU Emacs conventions]: https://www.gnu.org/software/emacs/manual/html_node/elisp/Key-Sequences.html#Key-Sequences
+[Polybar]: https://github.com/polybar/polybar
+[Taffybar]: https://github.com/taffybar/taffybar
+[xworkspaces]: https://github.com/polybar/polybar/wiki/Module:-xworkspaces/
+[taffy:xmonad]: https://github.com/taffybar/taffybar/blob/master/doc/run.md#xmonad
