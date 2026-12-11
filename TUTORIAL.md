@@ -1224,6 +1224,24 @@ everything in one line:
 threeCol = renamed [Replace "ThreeCol"] $ magnifiercz' 1.3 $ ThreeColMid nmaster delta ratio
 ```
 
+### Alternative Status Bars
+
+While this tutorial focuses on xmobar, xmonad works well with other status bars such as [polybar] or [taffybar].
+
+#### Polybar
+
+Because xmonad already enables EWMH support via `ewmh` (see [XMonad.Hooks.EwmhDesktops]), polybar can display your workspaces out of the box using its built-in `internal/xworkspaces` module—no pipe-based setup needed. Make sure you also use `manageDocks` (from `XMonad.Hooks.ManageDocks`) or `withEasySB` / `docks` so xmonad leaves space for the bar.
+
+If you also want to display custom xmonad state (such as the current layout or window title) in polybar, you can use D-Bus instead of pipes with [xmonad-log], which provides a `custom/script` module for polybar and a matching `DBus` log hook for xmonad.
+
+#### Taffybar
+
+[Taffybar] is another Haskell-based status bar inspired by xmobar, with built-in support for xmonad workspaces via EWMH and `pagerHints` (from `System.Taffybar.Support.PagerHints`). See taffybar's documentation for a minimal `taffybar.hs` and `xmonad.hs` setup.
+
+[polybar]: https://github.com/polybar/polybar
+[xmonad-log]: https://github.com/xintron/xmonad-log
+[taffybar]: https://github.com/taffybar/taffybar
+
 ## Get in Touch
 
 The `irc.libera.chat/#xmonad` channel is very friendly and helpful.  It
