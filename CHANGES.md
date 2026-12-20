@@ -6,6 +6,11 @@
 
 ### Enhancements
 
+  * `XMonad.Core` now documents xmonad's signal handling, in particular
+    that ignoring `SIGCHLD` makes `waitForProcess` unusable for processes
+    spawned from xmonad.  The new `spawnAndWait` function runs a command
+    and returns its exit code.
+
 ### Bug Fixes and Minor Changes
 
   * The `modernise` flake output is deprecated and a noop, as nixpkgs

@@ -34,7 +34,7 @@ module XMonad.Core (
     StateExtension(..), ExtensionClass(..), ConfExtension(..),
     runX, catchX, userCode, userCodeDef, io, catchIO, installSignalHandlers, uninstallSignalHandlers,
     withDisplay, withWindowSet, isRoot, runOnWorkspaces,
-    getAtom, spawn, spawnPID, xfork, xmessage, recompile, trace, whenJust, whenX, ifM,
+    getAtom, spawn, spawnPID, spawnAndWait, xfork, xmessage, recompile, trace, whenJust, whenX, ifM,
     getXMonadDir, getXMonadCacheDir, getXMonadDataDir, stateFileName, binFileName,
     atom_WM_STATE, atom_WM_PROTOCOLS, atom_WM_DELETE_WINDOW, atom_WM_TAKE_FOCUS, withWindowAttributes,
     ManageHook, Query(..), runQuery, Directories'(..), Directories, getDirectories,
@@ -435,15 +435,42 @@ catchIO f = io (f `E.catch` \(SomeException e) -> hPrint stderr e >> hFlush stde
 -- | spawn. Launch an external application. Specifically, it double-forks and
 -- runs the 'String' you pass as a command to \/bin\/sh.
 --
+-- This is a fire-and-forget function: it does not wait for the application to
+-- exit.  Note that xmonad ignores @SIGCHLD@ (see 'installSignalHandlers'), so
+-- waiting for a process spawned this way is not possible from within xmonad.
+-- Use 'spawnAndWait' if you need the exit code.
+--
 -- Note this function assumes your locale uses utf8.
 spawn :: MonadIO m => String -> m ()
 spawn x = void $ spawnPID x
 
--- | Like 'spawn', but returns the 'ProcessID' of the launched application
+-- | Like 'spawn', but returns the 'ProcessID' of the launched application.
+--
+-- Because xmonad ignores @SIGCHLD@ (see 'installSignalHandlers'), the
+-- returned 'ProcessID' cannot be waited on from within xmonad.  If you need
+-- the exit status, use 'spawnAndWait' instead, or wait inside 'xfork'.
 spawnPID :: MonadIO m => String -> m ProcessID
 spawnPID x = xfork $ executeFile "/bin/sh" False ["-c", x] Nothing
 
+-- | Like 'spawn', but wait for the command to finish and return its
+-- 'ExitCode'.
+--
+-- xmonad ignores @SIGCHLD@ (see 'installSignalHandlers'), which normally
+-- makes 'waitForProcess' fail for processes created from xmonad.  This
+-- function temporarily restores the default signal handlers while the
+-- process is running and installs xmonad's handlers again afterwards.  Since
+-- the handlers are process-global, this should not be used concurrently with
+-- other process spawning from different threads.
+spawnAndWait :: MonadIO m => String -> m ExitCode
+spawnAndWait x = io $ bracket_ uninstallSignalHandlers installSignalHandlers $ do
+    (_, _, _, ph) <- createProcess (proc "/bin/sh" ["-c", x])
+    waitForProcess ph
+
 -- | A replacement for 'forkProcess' which resets default signal handlers.
+--
+-- The child runs with the default handlers for @SIGCHLD@ and @SIGPIPE@, so
+-- unlike in the main xmonad process, 'waitForProcess' works for processes
+-- spawned from within the forked action.
 xfork :: MonadIO m => IO () -> m ProcessID
 xfork x = io . forkProcess . finally nullStdin $ do
                 uninstallSignalHandlers
@@ -876,6 +903,15 @@ trace = io . hPutStrLn stderr
 
 -- | Ignore SIGPIPE to avoid termination when a pipe is full, and SIGCHLD to
 -- avoid zombie processes, and clean up any extant zombie processes.
+--
+-- Ignoring @SIGCHLD@ makes the operating system reap child processes
+-- automatically.  This keeps xmonad from accumulating zombies, but it also
+-- means that 'waitForProcess' and 'getProcessExitCode' cannot be used on
+-- processes created from xmonad: there is no child status left to collect.
+-- If you need a process's exit code, use 'spawnAndWait', wait for the
+-- process inside 'xfork' (which resets these handlers in the child), or call
+-- 'uninstallSignalHandlers' first and 'installSignalHandlers' again
+-- afterwards, preferably with 'bracket_'.
 installSignalHandlers :: MonadIO m => m ()
 installSignalHandlers = io $ do
     installHandler openEndedPipe Ignore Nothing
@@ -886,6 +922,12 @@ installSignalHandlers = io $ do
         when (isJust x) more
     return ()
 
+-- | Restore the default handlers for SIGPIPE and SIGCHLD.
+--
+-- This is the inverse of 'installSignalHandlers'.  It is useful when you
+-- want to wait for a child process (for example with 'waitForProcess').
+-- Remember to call 'installSignalHandlers' again afterwards, preferably
+-- using 'bracket_'.
 uninstallSignalHandlers :: MonadIO m => m ()
 uninstallSignalHandlers = io $ do
     installHandler openEndedPipe Default Nothing
