@@ -11,6 +11,12 @@
   * The `modernise` flake output is deprecated and a noop, as nixpkgs
     added the required recompiling functionality.
 
+  * Documented the `XMONAD_GHC` environment variable, which selects the
+    compiler executable used by `xmonad --recompile`.  This is useful for
+    users of distribution packages (e.g. Arch Linux), where recompilation
+    should use the distro-provided GHC (`/usr/bin/ghc`) instead of another
+    `ghc` that may shadow it in `PATH`.
+
 ## 0.18.1 (March 7, 2026)
 
 ### Breaking Changes

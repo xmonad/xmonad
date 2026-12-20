@@ -5,6 +5,21 @@ distribution (Debian, Ubuntu, Fedora, Arch, Gentoo, …).
 It's by far the easiest way to get xmonad, although you'll miss out on the
 latest features and fixes that may not have been released yet.
 
+Note that when xmonad is installed via a distribution package, the
+recompilation of the configuration (`xmonad --recompile`, `M-q`) invokes
+plain `ghc` by default, which means whatever `ghc` happens to be first in
+your `$PATH` (for example one installed via ghcup or nix).  That compiler
+may use a different version or package set than the xmonad binary itself,
+leading to recompilation failures or a broken restart.  To pin
+recompilation to the compiler provided by your distribution, set the
+`XMONAD_GHC` environment variable (e.g. `export XMONAD_GHC=/usr/bin/ghc`
+in your shell profile or before starting xmonad), or
+[use a custom build script](#custom-build-script).
+On Arch Linux in particular, the official `xmonad` package is built
+dynamically against the distro `ghc` package, so you need the `ghc` and
+`haskell-*` dependencies installed via pacman and `XMONAD_GHC=/usr/bin/ghc`
+if another GHC shadows it in your `$PATH`.
+
 If you do want the latest and greatest, continue reading.
 Those who install from distro can skip this and go straight to
 [the XMonad Configuration Tutorial](TUTORIAL.md).

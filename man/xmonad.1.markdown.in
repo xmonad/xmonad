@@ -94,6 +94,17 @@ You can choose where your configuration file lives by
      case, xmonad will use `XDG_DATA_HOME` and `XDG_CACHE_HOME` for its
      data and cache directory respectively.
 
+By default, recompilation (via mod-q or --recompile) is done with the
+`ghc` executable found in your `PATH`, unless a `build` script,
+`stack.yaml`, `flake.nix`, `default.nix`, or a single `.cabal` file is
+present in the configuration directory.  To force a specific compiler
+executable, set the `XMONAD_GHC` environment variable.  This is useful
+when xmonad itself was installed from a distribution package: for
+example, users of the Arch Linux `xmonad` package may want to set
+`XMONAD_GHC=/usr/bin/ghc` so that recompilation uses the same compiler
+and libraries as the xmonad binary, instead of an unrelated `ghc` from
+ghcup, nix, or elsewhere in `PATH`.
+
 You can find many extensions to the core feature set in the xmonad-
 contrib package, available through your  package  manager  or  from
 [xmonad.org].
